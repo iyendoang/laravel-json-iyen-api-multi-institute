@@ -12,6 +12,35 @@ export interface User {
   email_verified_at: string | null
   role: string | null
   permissions: string[]
+  institutions?: {
+    npsn: string
+    name: string
+    logo?: string | null
+    status?: string
+    status_label?: string
+    address?: string
+    is_primary: boolean
+  }[]
+  primary_institution_npsn?: string | null
+  // ============================================
+  // 🔥 Active Context
+  // ============================================
+  active_institution?: {
+    npsn: string
+    name: string
+    logo?: string | null
+    status?: string
+    status_label?: string
+    address?: string
+    is_primary: boolean
+  } | null
+  active_academic_year?: {
+    id: string
+    name: string
+    code: string
+    active: boolean
+  } | null
+  // ============================================
   created_at: string
   updated_at: string
 }
@@ -29,6 +58,8 @@ export interface CreateUserData {
   postal_code?: string | null
   role?: string
   permissions?: string[]
+  institutions?: string[]
+  primary_institution_npsn?: string | null
 }
 
 export interface UpdateUserData {
@@ -36,6 +67,7 @@ export interface UpdateUserData {
   email?: string
   password?: string
   avatar?: File | string | null
+  remove_avatar?: boolean
   phone?: string | null
   bio?: string | null
   address?: string | null
@@ -44,7 +76,10 @@ export interface UpdateUserData {
   postal_code?: string | null
   role?: string
   permissions?: string[]
+  institutions?: string[]
+  primary_institution_npsn?: string | null
 }
+
 export interface ProfileData {
   name?: string
   email?: string

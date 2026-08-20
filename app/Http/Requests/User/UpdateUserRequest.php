@@ -16,32 +16,44 @@
          $userId = $this->route('user');
 
          return [
-            'name'          => ['sometimes', 'string', 'max:255'],
-            'email'         => ['sometimes', 'string', 'email', 'max:255', 'unique:users,email,' . $userId],
-            'password'      => ['sometimes', 'string', 'min:8'],
-            'avatar'        => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'remove_avatar' => ['sometimes', 'boolean'],
-            'phone'         => ['nullable', 'string', 'max:20'],
-            'bio'           => ['nullable', 'string', 'max:500'],
-            'address'       => ['nullable', 'string', 'max:255'],
-            'city'          => ['nullable', 'string', 'max:100'],
-            'country'       => ['nullable', 'string', 'max:100'],
-            'postal_code'   => ['nullable', 'string', 'max:10'],
-            'role'          => ['sometimes', 'string', 'exists:roles,name'],
-            'permissions'   => ['sometimes', 'array'],
-            'permissions.*' => ['string', 'exists:permissions,name'],
+            'name'                     => ['sometimes', 'string', 'max:255'],
+            'email'                    => ['sometimes', 'string', 'email', 'max:255', 'unique:users,email,' . $userId],
+            'password'                 => ['sometimes', 'string', 'min:8'],
+            'avatar'                   => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'remove_avatar'            => ['sometimes', 'boolean'],
+            'phone'                    => ['nullable', 'string', 'max:20'],
+            'bio'                      => ['nullable', 'string', 'max:500'],
+            'address'                  => ['nullable', 'string', 'max:255'],
+            'city'                     => ['nullable', 'string', 'max:100'],
+            'country'                  => ['nullable', 'string', 'max:100'],
+            'postal_code'              => ['nullable', 'string', 'max:10'],
+            'role'                     => ['sometimes', 'string', 'exists:roles,name'],
+            'permissions'              => ['sometimes', 'array'],
+            'permissions.*'            => ['string', 'exists:permissions,name'],
+            'institutions'             => ['nullable', 'array'],
+            'institutions.*'           => ['string', 'size:8', 'exists:institutions,npsn'],
+            'primary_institution_npsn' => [
+               'nullable',
+               'string',
+               'size:8',
+               'exists:institutions,npsn',
+            ],
          ];
       }
 
       public function messages(): array {
          return [
-            'email.unique'         => 'Email sudah terdaftar.',
-            'password.min'         => 'Password minimal 8 karakter.',
-            'avatar.image'         => 'File harus berupa gambar.',
-            'avatar.mimes'         => 'Format gambar: jpeg, png, jpg, gif, webp.',
-            'avatar.max'           => 'Ukuran gambar maksimal 2MB.',
-            'role.exists'          => 'Role tidak ditemukan.',
-            'permissions.*.exists' => 'Permission tidak ditemukan.',
+            'email.unique'                    => 'Email sudah terdaftar.',
+            'password.min'                    => 'Password minimal 8 karakter.',
+            'avatar.image'                    => 'File harus berupa gambar.',
+            'avatar.mimes'                    => 'Format gambar: jpeg, png, jpg, gif, webp.',
+            'avatar.max'                      => 'Ukuran gambar maksimal 2MB.',
+            'role.exists'                     => 'Role tidak ditemukan.',
+            'permissions.*.exists'            => 'Permission tidak ditemukan.',
+            'institutions.*.size'             => 'NPSN harus 8 digit.',
+            'institutions.*.exists'           => 'Institusi tidak ditemukan.',
+            'primary_institution_npsn.size'   => 'NPSN harus 8 digit.',
+            'primary_institution_npsn.exists' => 'Institusi tidak ditemukan.',
          ];
       }
 

@@ -25,18 +25,27 @@
          if(isset($this->title)){
             return $this->title;
          }
+         if(isset($this->code) && isset($this->name)){
+            return $this->name;
+         }
 
-         return (string) ($this->id ?? '');
+         return (string) ($this->id ?? $this->npsn ?? '');
       }
 
       /**
        * Get value untuk dropdown
        */
       private function getValue(): string {
+         // Untuk Institution: gunakan npsn
+         if(isset($this->npsn)){
+            return $this->npsn;
+         }
+         // Untuk Permission/Role: gunakan name
          if(isset($this->name) && !isset($this->email)){
             return $this->name;
          }
 
+         // Default: gunakan id
          return (string) ($this->id ?? '');
       }
 
@@ -49,9 +58,17 @@
          if(isset($this->id)){
             $meta['id'] = $this->id;
          }
+         // NPSN jika ada (Institution)
+         if(isset($this->npsn)){
+            $meta['npsn'] = $this->npsn;
+         }
          // Name jika ada
          if(isset($this->name)){
             $meta['name'] = $this->name;
+         }
+         // Code jika ada (AcademicYear, InstitutionLevel)
+         if(isset($this->code)){
+            $meta['code'] = $this->code;
          }
          // Email jika ada
          if(isset($this->email)){
@@ -64,6 +81,22 @@
          // Permissions jika role
          if(isset($this->permissions)){
             $meta['permissions'] = $this->permissions;
+         }
+         // Institution level id jika ada (Institution)
+         if(isset($this->institution_level_id)){
+            $meta['institution_level_id'] = $this->institution_level_id;
+         }
+         // Ministry jika ada (InstitutionLevel)
+         if(isset($this->ministry)){
+            $meta['ministry'] = $this->ministry;
+         }
+         // Status jika ada (Institution)
+         if(isset($this->status)){
+            $meta['status'] = $this->status;
+         }
+         // Active jika ada
+         if(isset($this->active)){
+            $meta['active'] = $this->active;
          }
          // Created at jika ada
          if(isset($this->created_at)){

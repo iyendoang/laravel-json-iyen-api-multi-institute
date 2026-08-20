@@ -9,8 +9,6 @@ export const authService = {
     async login(credentials: LoginCredentials): Promise<AuthResponse> {
         const {data} = await api.post<ApiResponse<AuthResponse>>('/auth/login', credentials)
         return unwrapOrThrow(data, {
-            showSuccess: true,
-            successMessage: 'Login berhasil',
             showError: true,
             errorMessage: 'Login gagal',
         })
@@ -22,8 +20,6 @@ export const authService = {
     async register(userData: RegisterData): Promise<AuthResponse> {
         const {data} = await api.post<ApiResponse<AuthResponse>>('/auth/register', userData)
         return unwrapOrThrow(data, {
-            showSuccess: true,
-            successMessage: 'Registrasi berhasil',
             showError: true,
             errorMessage: 'Registrasi gagal',
         })

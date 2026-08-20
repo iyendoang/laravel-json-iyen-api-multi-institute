@@ -1,39 +1,46 @@
 <script setup lang="ts">
-import { MoreHorizontal, Pencil, Trash, Eye, Copy, Download } from 'lucide-vue-next'
+import { MoreHorizontal, Pencil, Trash, Eye, Copy, Download, CheckCircle2 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 
-withDefaults(defineProps<{
-  hasEdit?: boolean
-  hasDelete?: boolean
-  hasView?: boolean
-  hasCopy?: boolean
-  hasDownload?: boolean
-  editLabel?: string
-  deleteLabel?: string
-  viewLabel?: string
-  copyLabel?: string
-  downloadLabel?: string
-  mode?: 'dropdown' | 'buttons'
-}>(), {
-  hasEdit: false,
-  hasDelete: false,
-  hasView: false,
-  hasCopy: false,
-  hasDownload: false,
-  editLabel: 'Edit',
-  deleteLabel: 'Hapus',
-  viewLabel: 'Lihat',
-  copyLabel: 'Salin',
-  downloadLabel: 'Unduh',
-  mode: 'dropdown',
-})
+withDefaults(
+  defineProps<{
+    hasEdit?: boolean
+    hasDelete?: boolean
+    hasView?: boolean
+    hasCopy?: boolean
+    hasDownload?: boolean
+    hasActivate?: boolean
+    editLabel?: string
+    deleteLabel?: string
+    viewLabel?: string
+    copyLabel?: string
+    downloadLabel?: string
+    activateLabel?: string
+    mode?: 'dropdown' | 'buttons'
+  }>(),
+  {
+    hasEdit: false,
+    hasDelete: false,
+    hasView: false,
+    hasCopy: false,
+    hasDownload: false,
+    hasActivate: false,
+    editLabel: 'Edit',
+    deleteLabel: 'Hapus',
+    viewLabel: 'Lihat',
+    copyLabel: 'Salin',
+    downloadLabel: 'Unduh',
+    activateLabel: 'Aktifkan',
+    mode: 'dropdown'
+  }
+)
 
 const emit = defineEmits<{
   (e: 'edit'): void
@@ -41,6 +48,7 @@ const emit = defineEmits<{
   (e: 'view'): void
   (e: 'copy'): void
   (e: 'download'): void
+  (e: 'activate'): void
 }>()
 </script>
 
@@ -55,6 +63,11 @@ const emit = defineEmits<{
     <DropdownMenuContent align="end" class="w-40">
       <!-- 🔥 Slot untuk custom dropdown items di atas -->
       <slot name="dropdown-start" />
+
+      <DropdownMenuItem v-if="hasActivate" @click="emit('activate')">
+        <CheckCircle2 class="mr-2 h-3.5 w-3.5 text-green-600" />
+        {{ activateLabel }}
+      </DropdownMenuItem>
 
       <DropdownMenuItem v-if="hasView" @click="emit('view')">
         <Eye class="mr-2 h-3.5 w-3.5" />
@@ -81,11 +94,7 @@ const emit = defineEmits<{
 
       <DropdownMenuSeparator v-if="hasDelete" />
 
-      <DropdownMenuItem
-        v-if="hasDelete"
-        class="text-destructive"
-        @click="emit('delete')"
-      >
+      <DropdownMenuItem v-if="hasDelete" class="text-destructive" @click="emit('delete')">
         <Trash class="mr-2 h-3.5 w-3.5" />
         {{ deleteLabel }}
       </DropdownMenuItem>
@@ -100,19 +109,58 @@ const emit = defineEmits<{
     <!-- 🔥 Slot untuk custom buttons di awal -->
     <slot name="buttons-start" />
 
-    <Button v-if="hasView" variant="ghost" size="icon-sm" class="h-8 w-8" @click.stop="emit('view')">
+    <Button
+      v-if="hasActivate"
+      variant="ghost"
+      size="icon-sm"
+      class="h-8 w-8"
+      :title="activateLabel"
+      @click.stop="emit('activate')"
+    >
+      <CheckCircle2 class="h-3.5 w-3.5 text-green-600" />
+    </Button>
+
+    <Button
+      v-if="hasView"
+      variant="ghost"
+      size="icon-sm"
+      class="h-8 w-8"
+      :title="viewLabel"
+      @click.stop="emit('view')"
+    >
       <Eye class="h-3.5 w-3.5" />
     </Button>
 
-    <Button v-if="hasEdit" variant="ghost" size="icon-sm" class="h-8 w-8" @click.stop="emit('edit')">
+    <Button
+      v-if="hasEdit"
+      variant="ghost"
+      size="icon-sm"
+      class="h-8 w-8"
+      :title="editLabel"
+      @click.stop="emit('edit')"
+    >
       <Pencil class="h-3.5 w-3.5" />
     </Button>
 
-    <Button v-if="hasCopy" variant="ghost" size="icon-sm" class="h-8 w-8" @click.stop="emit('copy')">
+    <Button
+      v-if="hasCopy"
+      variant="ghost"
+      size="icon-sm"
+      class="h-8 w-8"
+      :title="copyLabel"
+      @click.stop="emit('copy')"
+    >
       <Copy class="h-3.5 w-3.5" />
     </Button>
 
-    <Button v-if="hasDownload" variant="ghost" size="icon-sm" class="h-8 w-8" @click.stop="emit('download')">
+    <Button
+      v-if="hasDownload"
+      variant="ghost"
+      size="icon-sm"
+      class="h-8 w-8"
+      :title="downloadLabel"
+      @click.stop="emit('download')"
+    >
       <Download class="h-3.5 w-3.5" />
     </Button>
 
@@ -124,6 +172,7 @@ const emit = defineEmits<{
       variant="ghost"
       size="icon-sm"
       class="text-destructive hover:text-destructive h-8 w-8"
+      :title="deleteLabel"
       @click.stop="emit('delete')"
     >
       <Trash class="h-3.5 w-3.5" />

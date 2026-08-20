@@ -21,6 +21,16 @@ export const guestRoutes: RouteRecordRaw[] = [
         },
     },
     {
+        path: '/select-context',
+        name: 'select-context',
+        component: () => import('@/views/auth/SelectContextView.vue'),
+        meta: {
+            title: 'Pilih Lembaga',
+            requiresAuth: true, // 🔥 Perlu auth, bukan guest
+            layout: 'GuestLayout',
+        },
+    },
+    {
         path: 'register',
         name: 'register',
         component: () => import('@/views/auth/RegisterView.vue'),

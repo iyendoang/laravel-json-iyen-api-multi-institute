@@ -8,23 +8,27 @@
 
     <!-- Loading -->
     <div v-if="loading" class="flex items-center justify-center py-12">
-      <Loader2 class="h-6 w-6 animate-spin text-primary" />
-      <span class="ml-2 text-sm text-muted-foreground">Memuat profile...</span>
+      <Loader2 class="text-primary h-6 w-6 animate-spin" />
+      <span class="text-muted-foreground ml-2 text-sm">Memuat profile...</span>
     </div>
 
     <!-- Profile Form -->
     <Card v-else class="border-border/40">
-      <CardContent class="p-6 space-y-6">
+      <CardContent class="space-y-6 p-6">
         <!-- Avatar Section -->
-        <div class="flex items-center gap-4 pb-4 border-b border-border/40">
+        <div class="border-border/40 flex items-center gap-4 border-b pb-4">
           <img
-            :src="previewAvatar || (authStore.user?.avatar as string) || 'https://ui-avatars.com/api/?name=User&background=6366f1&color=fff&size=128'"
+            :src="
+              previewAvatar ||
+              (authStore.user?.avatar as string) ||
+              'https://ui-avatars.com/api/?name=User&background=6366f1&color=fff&size=128'
+            "
             alt="Avatar"
-            class="h-16 w-16 rounded-full object-cover ring-2 ring-border/40"
+            class="ring-border/40 h-16 w-16 rounded-full object-cover ring-2"
           />
           <div class="space-y-1.5">
             <label
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border/40 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted/40"
+              class="border-border/40 hover:bg-muted/40 inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors"
             >
               <Upload class="h-3.5 w-3.5" />
               Ganti Avatar
@@ -109,6 +113,54 @@
             </InputControl>
           </div>
 
+          <!-- Section: Institusi (Read-only) -->
+          <section v-if="authStore.user?.institutions && authStore.user.institutions.length > 0">
+            <div class="border-border/40 border-t pt-4">
+              <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <School class="text-primary h-4 w-4" />
+                Lembaga
+              </h3>
+
+              <div class="space-y-2">
+                <div
+                  v-for="institution in authStore.user.institutions"
+                  :key="institution.npsn"
+                  class="flex items-center gap-3 rounded-lg border p-3"
+                  :class="
+                    institution.is_primary ? 'border-primary/30 bg-primary/5' : 'border-border/40'
+                  "
+                >
+                  <!-- Logo -->
+                  <img
+                    v-if="institution.logo"
+                    :src="institution.logo"
+                    :alt="institution.name"
+                    class="bg-background h-9 w-9 rounded-full border object-contain p-0.5"
+                  />
+                  <div
+                    v-else
+                    class="bg-primary/10 flex h-9 w-9 items-center justify-center rounded-full"
+                  >
+                    <School class="text-primary h-4 w-4" />
+                  </div>
+
+                  <!-- Info -->
+                  <div class="flex-1">
+                    <div class="text-xs font-medium">{{ institution.name }}</div>
+                    <div class="text-muted-foreground font-mono text-[10px]">
+                      NPSN: {{ institution.npsn }}
+                    </div>
+                  </div>
+
+                  <!-- Primary Badge -->
+                  <Badge v-if="institution.is_primary" variant="default" class="text-[9px]">
+                    Primary
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <!-- Bio -->
           <TextareaControl
             v-model="form.bio"
@@ -192,7 +244,7 @@
           </div>
 
           <!-- Actions -->
-          <div class="flex items-center justify-end gap-2 border-t border-border/40 pt-4">
+          <div class="border-border/40 flex items-center justify-end gap-2 border-t pt-4">
             <Button type="submit" size="sm" :disabled="formLoading">
               <Loader2 v-if="formLoading" class="mr-1.5 h-3.5 w-3.5 animate-spin" />
               <Save v-else class="mr-1.5 h-3.5 w-3.5" />
@@ -206,7 +258,7 @@
     <!-- Password Card -->
     <Card class="border-border/40">
       <CardContent class="p-6">
-        <h3 class="text-sm font-semibold mb-4">Ganti Password</h3>
+        <h3 class="mb-4 text-sm font-semibold">Ganti Password</h3>
         <form @submit.prevent="onPasswordSubmit" class="space-y-4">
           <InputControl
             v-model="passwordForm.current_password"
@@ -268,13 +320,25 @@
 import { ref, onMounted } from 'vue'
 import * as z from 'zod'
 import {
-  Loader2, User as UserIcon, Mail, Lock, Phone,
-  MapPin, Building, Globe, Hash, Upload, Save, Shield,
+  Loader2,
+  User as UserIcon,
+  Mail,
+  Lock,
+  Phone,
+  MapPin,
+  Building,
+  Globe,
+  Hash,
+  Upload,
+  Save,
+  Shield,
+  School
 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import InputControl from '@/components/shared/input/input-control.vue'
 import TextareaControl from '@/components/shared/input/textarea-control.vue'
 import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { useForm } from '@/composables/useForm'
 import { profileService } from '@/services/profile.service'
 import { useAuthStore } from '@/stores/auth-store'
@@ -293,7 +357,7 @@ const profileSchema = z.object({
   address: z.string().max(255).optional().or(z.literal('')),
   city: z.string().max(100).optional().or(z.literal('')),
   country: z.string().max(100).optional().or(z.literal('')),
-  postal_code: z.string().max(10).optional().or(z.literal('')),
+  postal_code: z.string().max(10).optional().or(z.literal(''))
 })
 
 const {
@@ -302,7 +366,7 @@ const {
   loading: formLoading,
   submit,
   validateField,
-  reset,
+  reset
 } = useForm(
   {
     name: '',
@@ -313,30 +377,32 @@ const {
     address: '',
     city: '',
     country: '',
-    postal_code: '',
+    postal_code: ''
   },
   { schema: profileSchema, autoFocusError: true }
 )
 
-const passwordSchema = z.object({
-  current_password: z.string().min(8, 'Password saat ini minimal 8 karakter'),
-  new_password: z.string().min(8, 'Password baru minimal 8 karakter'),
-  new_password_confirmation: z.string().min(8, 'Konfirmasi password minimal 8 karakter'),
-}).refine((data) => data.new_password === data.new_password_confirmation, {
-  message: 'Konfirmasi password tidak cocok',
-  path: ['new_password_confirmation'],
-})
+const passwordSchema = z
+  .object({
+    current_password: z.string().min(8, 'Password saat ini minimal 8 karakter'),
+    new_password: z.string().min(8, 'Password baru minimal 8 karakter'),
+    new_password_confirmation: z.string().min(8, 'Konfirmasi password minimal 8 karakter')
+  })
+  .refine((data) => data.new_password === data.new_password_confirmation, {
+    message: 'Konfirmasi password tidak cocok',
+    path: ['new_password_confirmation']
+  })
 
 const {
   form: passwordForm,
   errors: passwordErrors,
   loading: passwordLoading,
-  submit: passwordSubmit,
+  submit: passwordSubmit
 } = useForm(
   {
     current_password: '',
     new_password: '',
-    new_password_confirmation: '',
+    new_password_confirmation: ''
   },
   { schema: passwordSchema, autoFocusError: true }
 )
@@ -397,7 +463,7 @@ const onSubmit = () => {
         address: values.address || null,
         city: values.city || null,
         country: values.country || null,
-        postal_code: values.postal_code || null,
+        postal_code: values.postal_code || null
       }
 
       const user = await profileService.updateProfile(payload)
@@ -406,7 +472,7 @@ const onSubmit = () => {
     {
       showSuccessToast: true,
       successMessage: 'Profile berhasil diperbarui',
-      showErrorToast: true,
+      showErrorToast: true
     }
   )
 }
@@ -422,7 +488,7 @@ const onPasswordSubmit = () => {
     {
       showSuccessToast: true,
       successMessage: 'Password berhasil diperbarui',
-      showErrorToast: true,
+      showErrorToast: true
     }
   )
 }

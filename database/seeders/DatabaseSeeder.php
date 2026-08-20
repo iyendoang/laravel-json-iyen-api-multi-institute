@@ -18,6 +18,11 @@
             RolePermissionSeeder::class,
             UserSeeder::class,
             SettingSeeder::class,
+            AcademicYearSeeder::class,
+            InstitutionLevelSeeder::class,
+            InstitutionSeeder::class,
+            InstitutionHeadmasterSeeder::class,
+            UserInstitutionSeeder::class,
          ]);
       }
    }

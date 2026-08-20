@@ -47,7 +47,7 @@
             return response()->json($cachedData);
          }
          $user = auth('api')->user();
-         $user->load('roles', 'permissions');
+         $user->load('roles', 'permissions', 'userInstitutions.institution');
          $response = $this->responseResource(
             new UserResource($user),
             'Profile berhasil diambil'
@@ -64,7 +64,7 @@
       public function update(UpdateProfileRequest $request): JsonResponse {
          $user = auth('api')->user();
          $user->update($request->validated());
-         $user->load('roles', 'permissions');
+         $user->load('roles', 'permissions', 'userInstitutions.institution');
          // Invalidate cache
          $this->clearProfileCache($user->id);
 
@@ -101,7 +101,7 @@
          $user->update([
             'avatar' => $path,
          ]);
-         $user->load('roles', 'permissions');
+         $user->load('roles', 'permissions', 'userInstitutions.institution');
          // Invalidate cache
          $this->clearProfileCache($user->id);
 
@@ -123,7 +123,7 @@
          $user->update([
             'avatar' => NULL,
          ]);
-         $user->load('roles', 'permissions');
+         $user->load('roles', 'permissions', 'userInstitutions.institution');
          // Invalidate cache
          $this->clearProfileCache($user->id);
 

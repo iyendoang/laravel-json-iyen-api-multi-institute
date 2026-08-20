@@ -42,6 +42,74 @@
          ];
       }
 
+      public function institutions() {
+         return $this
+            ->belongsToMany(
+               Institution::class,
+               'user_institutions',
+               'user_id',
+               'institution_npsn',
+               'id',
+               'npsn'
+            )->withPivot('is_primary')
+            ->withTimestamps();
+      }
+
+      /**
+       * Get the user institutions (pivot records).
+       */
+      public function userInstitutions() {
+         return $this->hasMany(UserInstitution::class, 'user_id', 'id');
+      }
+
+      /**
+       * Get the primary institution for the user.
+       */
+      public function primaryInstitution() {
+         return $this
+            ->belongsToMany(
+               Institution::class,
+               'user_institutions',
+               'user_id',
+               'institution_npsn',
+               'id',
+               'npsn'
+            )->wherePivot('is_primary', true)
+            ->withPivot('is_primary')
+            ->withTimestamps();
+      }
+
+      /**
+       * Check if user has institution access
+       */
+      public function hasInstitution(string $npsn): bool {
+         return $this
+            ->userInstitutions()
+            ->where('institution_npsn', $npsn)
+            ->exists();
+      }
+
+      /**
+       * Check if institution is primary for this user
+       */
+      public function isPrimaryInstitution(string $npsn): bool {
+         return UserInstitution::isPrimary($this->id, $npsn);
+      }
+
+      /**
+       * Get all institution npsn for this user
+       */
+      public function getInstitutionNpsns(): array {
+         return UserInstitution::getInstitutionsForUser($this->id);
+      }
+
+      /**
+       * Set primary institution for this user
+       */
+      public function setPrimaryInstitution(string $npsn): void {
+         UserInstitution::setPrimary($this->id, $npsn);
+      }
+
       public function getJWTIdentifier(): mixed {
          return $this->getKey();
       }
@@ -80,16 +148,13 @@
        */
       public function getAvatarUrlAttribute(): ?string {
          if($this->avatar){
-            // Jika avatar adalah URL lengkap
             if(filter_var($this->avatar, FILTER_VALIDATE_URL)){
                return $this->avatar;
             }
 
-            // Jika avatar disimpan di storage
             return asset('storage/' . $this->avatar);
          }
 
-         // Return default avatar (bisa dari UI Avatars)
          return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=6366f1&color=fff';
       }
    }
